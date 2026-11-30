@@ -25,6 +25,7 @@ RUN npm run build
 # --- runtime ------------------------------------------------------------
 FROM node:20-alpine AS runner
 WORKDIR /app
+RUN mkdir -p /app/uploads
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
@@ -35,6 +36,7 @@ COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
 USER node
+VOLUME ["/app/uploads"]
 EXPOSE 3000
 
 # Con output: 'standalone', Next genera server.js (no sirve con NGINX).

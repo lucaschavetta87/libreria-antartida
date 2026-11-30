@@ -17,10 +17,9 @@ import OjoVisibilidad, { TipoOcultable, ocultaEnWeb } from './ui/OjoVisibilidad'
 import { generarIdCategoria, ordenarCategorias } from '../lib/categorias';
 import { normalizarCodigo, barcodeSvg } from '../lib/codigobarras';
 import { dibujarEtiquetasEnDoc } from '../lib/etiquetasPdf';
-import { prepararImagenRedimensionada, subirArchivoAStorage } from '../lib/imageUtils';
+import { prepararImagenRedimensionada, subirArchivoAlServidor } from '../lib/imageUtils';
 import { useToast } from './ui/Avisos';
 
-const CATEGORIAS_DEFAULT: { id: string; label: string }[] = [];
 
 const COLUMNAS_PRECIO = [
   { id: 'precio_costo', label: 'Costo' },
@@ -51,7 +50,7 @@ function ModalImportarExcel({ isOpen, onClose, categorias, stock, setStock, dark
   const [listaCategorias, setListaCategorias] = useState<any[]>(categorias || []);
   const [subcategoriasDB, setSubcategoriasDB] = useState<any[]>([]);
   const [subsubsDB, setSubsubsDB] = useState<{ id: string; categoria: string; subcategoria: string; nombre: string }[]>([]);
-  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('');
+  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('aromanza');
   const [subcategoriaSeleccionada, setSubcategoriaSeleccionada] = useState('');
   const [subsubSeleccionada, setSubsubSeleccionada] = useState('');
 
@@ -280,7 +279,7 @@ function ModalImportarExcel({ isOpen, onClose, categorias, stock, setStock, dark
                      id: productoExistente.id,
                      codigo: codigoProducto || productoExistente.codigo,
                      ...datosPrecio,
-                     categoria: categoriaSeleccionada || '',
+                     categoria: categoriaSeleccionada || 'aromanza',
                      subcategoria: subcategoriaSeleccionada || null,
                      subsubcategoria: subsubSeleccionada || null,
                  });
@@ -291,7 +290,7 @@ function ModalImportarExcel({ isOpen, onClose, categorias, stock, setStock, dark
                      codigo: codigoProducto,
                      nombre: nombreProducto,
                      ...datosPrecio,
-                     categoria: categoriaSeleccionada || '',
+                     categoria: categoriaSeleccionada || 'aromanza',
                      subcategoria: subcategoriaSeleccionada || null,
                      subsubcategoria: subsubSeleccionada || null,
                      imagen_url: null,
@@ -305,7 +304,7 @@ function ModalImportarExcel({ isOpen, onClose, categorias, stock, setStock, dark
       const registrosParaActualizar = Array.from(mapaActualizar.values()).map(p => {
          const payload: any = {
              id: p.id,
-             categoria: categoriaSeleccionada || '',
+             categoria: categoriaSeleccionada || 'aromanza',
              subcategoria: subcategoriaSeleccionada || null,
              subsubcategoria: subsubSeleccionada || null,
              ultima_actualizacion: new Date().toLocaleString()
@@ -481,7 +480,7 @@ function ModalImportarExcel({ isOpen, onClose, categorias, stock, setStock, dark
         precio_mayorista: datosPrecio.precio_mayorista !== undefined ? datosPrecio.precio_mayorista : (existenteDB?.precio_mayorista || 0),
         precio_minorista: datosPrecio.precio_minorista !== undefined ? datosPrecio.precio_minorista : (existenteDB?.precio_minorista || 0),
         precio_promo: datosPrecio.precio_promo !== undefined ? datosPrecio.precio_promo : (existenteDB?.precio_promo || null),
-        categoria: categoriaSeleccionada || '',
+        categoria: categoriaSeleccionada || 'aromanza',
         subcategoria: subcategoriaSeleccionada || null,
         subsubcategoria: subsubSeleccionada || null,
         imagen_url: existenteDB?.imagen_url || null,
@@ -1456,7 +1455,7 @@ function PanelCarpetas({
 export default function Stock({ stock = [], setStock, darkMode = true }: any) {
   const toast = useToast();
   const { confirmar } = toast;
-  const [form, setForm] = useState({ id: '', codigo: '', nombre: '', precio_costo: '', precio_iva: '', precio_mayorista: '', precio_minorista: '', precio_promo: '', imagen_url: '', categoria: '', subcategoria: '', subsubcategoria: '', variedades: [] as Variedad[], sin_stock: false });
+  const [form, setForm] = useState({ id: '', codigo: '', nombre: '', precio_costo: '', precio_iva: '', precio_mayorista: '', precio_minorista: '', precio_promo: '', imagen_url: '', categoria: 'aromanza', subcategoria: '', subsubcategoria: '', variedades: [] as Variedad[], sin_stock: false });
   const [editando, setEditando] = useState(false);
   const [imagenArchivo, setImagenArchivo] = useState<File | null>(null);
   const [subiendoImagen, setSubiendoImagen] = useState(false);
@@ -1484,7 +1483,7 @@ export default function Stock({ stock = [], setStock, darkMode = true }: any) {
   const [soportaVisibleWeb, setSoportaVisibleWeb] = useState<boolean | null>(null);
   const [guardandoCategoria, setGuardandoCategoria] = useState(false);
 
-  const [categorias, setCategorias] = useState<{ id: string; label: string; imagen_url?: string | null }[]>(CATEGORIAS_DEFAULT);
+  const [categorias, setCategorias] = useState<{ id: string; label: string; imagen_url?: string | null }[]>([]);
 
 
   const [subcategoriasDB, setSubcategoriasDB] = useState<{ id: any; categoria: string; nombre: string }[]>([]);
@@ -1497,13 +1496,13 @@ export default function Stock({ stock = [], setStock, darkMode = true }: any) {
   const [mostrarModalImportar, setMostrarModalImportar] = useState(false);
   const [mostrarModalActualizarPrecios, setMostrarModalActualizarPrecios] = useState(false);
 
-  const [catAumentar, setCatAumentar] = useState('');
+  const [catAumentar, setCatAumentar] = useState('aromanza');
   const [columnaAumentar, setColumnaAumentar] = useState('precio_iva');
   const [porcentajeAumento, setPorcentajeAumento] = useState('');
   const [actualizandoGlobal, setActualizandoGlobal] = useState(false);
 
   const [seleccionados, setSeleccionados] = useState<string[]>([]);
-  const [nuevaCategoriaMasiva, setNuevaCategoriaMasiva] = useState('');
+  const [nuevaCategoriaMasiva, setNuevaCategoriaMasiva] = useState('aromanza');
   const [actualizandoCategoriaMasiva, setActualizandoCategoriaMasiva] = useState(false);
   const [productoSeleccionado, setProductoSeleccionado] = useState<any>(null);
 
@@ -2348,7 +2347,7 @@ export default function Stock({ stock = [], setStock, darkMode = true }: any) {
   const subirImagen = async (archivoOriginal: File): Promise<string | null> => {
     try {
       const archivo = await prepararImagenRedimensionada(archivoOriginal, 1200);
-      return await subirArchivoAStorage(supabase, 'productos-imagenes', archivo);
+      return await subirArchivoAlServidor(archivo);
     } catch (e) { console.error("Excepción en subirImagen:", e); return null; }
   };
 
@@ -2417,14 +2416,14 @@ export default function Stock({ stock = [], setStock, darkMode = true }: any) {
   };
 
   const resetForm = () => {
-    setForm({ id: '', codigo: '', nombre: '', precio_costo: '', precio_iva: '', precio_mayorista: '', precio_minorista: '', precio_promo: '', imagen_url: '', categoria: '', subcategoria: '', subsubcategoria: '', variedades: [], sin_stock: false });
+    setForm({ id: '', codigo: '', nombre: '', precio_costo: '', precio_iva: '', precio_mayorista: '', precio_minorista: '', precio_promo: '', imagen_url: '', categoria: 'aromanza', subcategoria: '', subsubcategoria: '', variedades: [], sin_stock: false });
     setImagenArchivo(null); setEditando(false); if (fileInputRef.current) fileInputRef.current.value = '';
     setMostrarModalFormulario(false);
   };
 
   const abrirFormularioNuevo = () => {
     resetForm();
-    setForm(f => ({ ...f, categoria: sel.cat || '', subcategoria: sel.sub && sel.sub !== SIN_SUB ? sel.sub : '', subsubcategoria: sel.subsub || '' }));
+    setForm(f => ({ ...f, categoria: sel.cat || 'aromanza', subcategoria: sel.sub && sel.sub !== SIN_SUB ? sel.sub : '', subsubcategoria: sel.subsub || '' }));
     setMostrarModalFormulario(true);
   };
 
@@ -2432,7 +2431,7 @@ export default function Stock({ stock = [], setStock, darkMode = true }: any) {
     setForm({
       id: item.id || '', codigo: item.codigo || '', nombre: item.nombre || '',
       precio_costo: item.precio_costo ?? '', precio_iva: item.precio_iva ?? '', precio_mayorista: item.precio_mayorista ?? '', precio_minorista: item.precio_minorista ?? '',
-      precio_promo: item.precio_promo || '', imagen_url: item.imagen_url || '',       categoria: item.categoria || '', subcategoria: item.subcategoria || '',
+      precio_promo: item.precio_promo || '', imagen_url: item.imagen_url || '',       categoria: item.categoria || 'aromanza', subcategoria: item.subcategoria || '',
       subsubcategoria: item.subsubcategoria || '',
       variedades: Array.isArray(item.variedades) ? item.variedades : [],
       sin_stock: item.sin_stock || false

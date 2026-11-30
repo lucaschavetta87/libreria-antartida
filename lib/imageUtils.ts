@@ -174,3 +174,30 @@ export async function subirArchivoAStorage(
     return null;
   }
 }
+/**
+ * Sube un archivo al servidor local (filesystem) y devuelve la URL publica.
+ * Se usa en lugar de Supabase Storage para evitar dependencias externas.
+ */
+export async function subirArchivoAlServidor(archivo: File): Promise<string | null> {
+  try {
+    const formData = new FormData();
+    formData.append('file', archivo);
+
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Error desconocido' }));
+      console.error('Error al subir al servidor:', err.error);
+      return null;
+    }
+
+    const data = await res.json();
+    return data.url || null;
+  } catch (err) {
+    console.error('Excepcion en subirArchivoAlServidor:', err);
+    return null;
+  }
+}
