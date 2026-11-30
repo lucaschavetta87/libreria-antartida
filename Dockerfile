@@ -16,8 +16,10 @@ COPY . .
 # Next.js inlinea NEXT_PUBLIC_* en el bundle en el momento del build.
 ARG NEXT_PUBLIC_SUPABASE_URL=http://192.168.100.100:8011
 ARG NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_EUH9ifNYpstq4vmYEya9-g_Erp_geVx
+ARG NEXT_PUBLIC_BASE_URL=https://antartida.sistemasmendoza.com.ar
 ENV NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL} \
     NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY} \
+    NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL} \
     NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build
@@ -29,7 +31,8 @@ RUN mkdir -p /app/uploads
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
-    HOSTNAME=0.0.0.0
+    HOSTNAME=0.0.0.0 \
+    NEXT_PUBLIC_BASE_URL=https://antartida.sistemasmendoza.com.ar
 
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./

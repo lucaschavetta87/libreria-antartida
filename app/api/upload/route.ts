@@ -36,7 +36,10 @@ export async function POST(request: NextRequest) {
     await writeFile(path.join(UPLOAD_DIR, fileName), buffer);
 
     // URL pública
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || request.nextUrl.origin;
+    const forwardedHost = request.headers.get('x-forwarded-host');
+    const host = forwardedHost || request.headers.get('host') || request.nextUrl.host;
+    const protocol = request.headers.get('x-forwarded-proto') || 'https';
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || `${protocol}://${host}`;
     const url = `${baseUrl}/uploads/${fileName}`;
 
     return NextResponse.json({ url, fileName });
